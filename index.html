@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROMANAN | دنیای رمان</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f7f1e8;--card:#fffaf2;--text:#35271f;--muted:#8b796b;
+ --primary:#79543c;--secondary:#b18a69;--border:#e9ddcf;
+ --shadow:0 8px 30px #4c321015;
+}
+.dark{
+ --bg:#211a16;--card:#30251f;--text:#f4e8dc;--muted:#b9a493;
+ --primary:#c49a75;--secondary:#9b7455;--border:#49382e;
+ --shadow:0 8px 30px #0003;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif;transition:.25s}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+header{background:var(--card);border-bottom:1px solid var(--border);padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:800;color:var(--primary);letter-spacing:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button,.icon-btn{border:0;background:transparent;color:var(--text);padding:9px 13px;border-radius:10px;font-size:14px}
+nav button:hover,.icon-btn:hover{background:var(--bg)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.primary{background:var(--primary)!important;color:white!important;border:0!important}
+.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:10px 16px;border-radius:11px}
+main{max-width:1150px;margin:auto;padding:28px 18px;min-height:75vh}
+.hero{background:linear-gradient(120deg,#493123,#926b4d);color:white;padding:45px 35px;border-radius:22px;margin-bottom:28px}
+.hero h1{font-size:32px;margin:0 0 12px}
+.hero p{line-height:2;color:#f0dfcf}
+.hero button{padding:12px 20px;border:0;border-radius:10px;background:#f7eadb;color:#503726;font-weight:700}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 0 15px}
+.section-title h2{font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:17px;box-shadow:var(--shadow)}
+.book-cover{height:145px;border-radius:12px;background:linear-gradient(145deg,#b18a69,#513b2c);display:flex;align-items:center;justify-content:center;color:white;font-size:25px;font-weight:800;margin-bottom:13px}
+.card h3{margin:7px 0}
+.muted{color:var(--muted);font-size:13px}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--border);padding:4px 9px;border-radius:20px;font-size:12px;margin:3px}
+.card-actions{display:flex;gap:8px;margin-top:13px}
+.card-actions button{flex:1}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;margin:7px 0 14px;outline:none}
+textarea{min-height:120px;resize:vertical}
+label{font-size:14px;font-weight:600}
+.form-box{max-width:600px;margin:20px auto;background:var(--card);padding:25px;border:1px solid var(--border);border-radius:18px}
+.form-box h2{margin-top:0}
+.empty{text-align:center;padding:45px 15px;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:15px}
+.reader{max-width:800px;margin:auto;background:var(--card);padding:30px;border-radius:18px;line-height:2.6;font-size:17px;white-space:pre-wrap}
+.reader h1{text-align:center;line-height:1.7}
+.profile{text-align:center;padding:25px}
+.avatar{width:85px;height:85px;background:var(--primary);color:white;border-radius:50%;display:grid;place-items:center;font-size:35px;margin:auto}
+footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--border);font-size:13px}
+.hidden{display:none!important}
+.search{max-width:500px}
+@media(max-width:650px){
+ header{flex-wrap:wrap;padding:12px}
+ nav{order:3;width:100%;overflow:auto}
+ nav button{white-space:nowrap}
+ .hero{padding:28px 20px}
+ .hero h1{font-size:25px}
+ main{padding:20px 13px}
+ .reader{padding:20px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ROMANAN</div>
+ <nav>
+  <button onclick="showPage('home')">خانه</button>
+  <button onclick="showPage('novels')">رمان‌ها</button>
+  <button onclick="showPage('library')">کتابخانه</button>
+  <button onclick="showPage('write')">نویسندگی</button>
+  <button onclick="showPage('profile')">پروفایل</button>
+ </nav>
+ <div class="header-actions">
+  <button class="icon-btn" onclick="toggleTheme()" title="تغییر تم">☾</button>
+  <button class="btn primary" id="authButton" onclick="showPage('auth')">ورود</button>
+ </div>
+</header><main id="app"></main><footer>ROMANAN — جایی برای زندگی کردن در دنیای داستان‌ها</footer><script>
+const $=id=>document.getElementById(id);
+let users=JSON.parse(localStorage.getItem('roman_users')||'[]');
+let novels=JSON.parse(localStorage.getItem('roman_novels')||'[]');
+let favorites=JSON.parse(localStorage.getItem('roman_favorites')||'[]');
+let currentUser=localStorage.getItem('roman_current')||'';
+let currentNovel=null;
+
+function save(){
+ localStorage.setItem('roman_users',JSON.stringify(users));
+ localStorage.setItem('roman_novels',JSON.stringify(novels));
+ localStorage.setItem('roman_favorites',JSON.stringify(favorites));
+}
+function safe(t){
+ return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toggleTheme(){
+ document.body.classList.toggle('dark');
+ localStorage.setItem('roman_theme',document.body.classList.contains('dark')?'dark':'light');
+}
+if(localStorage.getItem('roman_theme')==='dark')document.body.classList.add('dark');
+
+function showPage(page){
+ const app=$('app');
+ if(page==='home'){
+ app.innerHTML=`
+ <section class="hero">
+  <h1>به دنیای ROMANAN خوش آمدی</h1>
+  <p>داستان‌ها را بخوان، داستان خودت را بنویس و دنیای تازه‌ای بساز.</p>
+  <button onclick="showPage('novels')">کشف رمان‌ها</button>
+ </section>
+ <div class="section-title"><h2>تازه‌ترین رمان‌ها</h2><button class="btn" onclick="showPage('novels')">مشاهده همه</button></div>
+ <div id="homeNovels" class="grid"></div>`;
+ renderNovels('homeNovels',novels.slice().reverse().slice(0,4));
+ }
+ else if(page==='novels'){
+ app.innerHTML=`
+ <div class="section-title"><h2>دنیای رمان‌ها</h2></div>
+ <input class="search" id="searchBox" placeholder="جست‌وجوی نام رمان یا نویسنده..." oninput="filterNovels()">
+ <select id="genreFilter" onchange="filterNovels()">
+ <option value="">همه ژانرها</option>
+ ${['عاشقانه','معمایی','فانتزی','ترسناک','درام','علمی تخیلی','ماجراجویی','سایر'].map(x=>`<option>${x}</option>`).join('')}
+ </select>
+ <div id="novelList" class="grid"></div>`;
+ renderNovels('novelList',novels);
+ }
+ else if(page==='library'){
+ app.innerHTML=`<div class="section-title"><h2>کتابخانه من</h2></div><div id="libraryList" class="grid"></div>`;
+ renderNovels('libraryList',novels.filter(n=>favorites.includes(n.id)));
+ }
+ else if(page==='write'){
+ if(!currentUser){app.innerHTML=loginRequired();return}
+ app.innerHTML=`
+ <div class="form-box">
+ <h2>انتشار رمان جدید</h2>
+ <label>عنوان رمان</label><input id="title" maxlength="150" placeholder="نام رمان">
+ <label>نام نویسنده</label><input id="author" maxlength="100" value="${safe(currentUser)}">
+ <label>ژانر</label>
+ <select id="genre">${['عاشقانه','معمایی','فانتزی','ترسناک','درام','علمی تخیلی','ماجراجویی','سایر'].map(x=>`<option>${x}</option>`).join('')}</select>
+ <label>توضیحات رمان</label><textarea id="description" maxlength="2000" placeholder="درباره داستان بنویس..."></textarea><label>متن فصل اول</label><textarea id="chapter" maxlength="10000" placeholder="فصل اول رمان..."></textarea>
+<button class="btn primary" onclick="publishNovel()">انتشار رمان</button>
+
+ </div>`;
+ }
+ else if(page==='auth'){
+ app.innerHTML=`
+ <div class="form-box">
+ <h2>ورود به ROMANAN</h2>
+ <label>نام کاربری</label><input id="username" maxlength="30" placeholder="نام کاربری">
+ <label>رمز عبور</label><input id="password" type="password" placeholder="رمز عبور">
+ <button class="btn primary" onclick="login()">ورود</button>
+ <hr style="border-color:var(--border);margin:22px 0">
+ <h2>ساخت حساب کاربری</h2>
+ <label>نام کاربری جدید</label><input id="newUsername" maxlength="30" placeholder="نام کاربری">
+ <label>رمز عبور جدید</label><input id="newPassword" type="password" placeholder="رمز عبور">
+ <button class="btn" onclick="register()">ثبت‌نام</button>
+ <p class="muted">اطلاعات این نسخه فقط در همین مرورگر ذخیره می‌شوند.</p>
+ </div>`;
+ }
+ else if(page==='profile'){
+ if(!currentUser){app.innerHTML=loginRequired();return}
+ const mine=novels.filter(n=>n.userId===currentUser);
+ app.innerHTML=`
+ <div class="form-box profile">
+ <div class="avatar">👤</div>
+ <h2>${safe(currentUser)}</h2>
+ <p class="muted">عضو ROMANAN</p>
+ <p>تعداد رمان‌های منتشرشده: ${mine.length}</p>
+ <button class="btn" onclick="showPage('write')">نوشتن رمان</button>
+ <button class="btn" onclick="logout()">خروج از حساب</button>
+ </div>
+ <div class="section-title"><h2>رمان‌های من</h2></div>
+ <div id="myNovels" class="grid"></div>`;
+ renderNovels('myNovels',mine,true);
+ }
+}
+function loginRequired(){
+ return `<div class="empty"><h3>برای استفاده از این بخش وارد حساب شو.</h3><button class="btn primary" onclick="showPage('auth')">ورود / ثبت‌نام</button></div>`;
+}
+function renderNovels(target,list,own=false){
+ const el=$(target);if(!el)return;
+ if(!list.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">هنوز رمانی در این بخش وجود ندارد.</div>';return}
+ el.innerHTML=list.map(n=>`
+ <article class="card">
+  <div class="book-cover">📖</div>
+  <span class="tag">${safe(n.genre)}</span>
+  <h3>${safe(n.title)}</h3>
+  <p class="muted">نویسنده: ${safe(n.author)}</p>
+  <p class="muted">${safe((n.description||'').slice(0,95))}</p>
+  <div class="card-actions">
+   <button class="btn primary" onclick="readNovel('${n.id}')">مطالعه</button>
+   <button class="btn" onclick="favoriteNovel('${n.id}')">${favorites.includes(n.id)?'♥':'♡'}</button>
+  </div>
+  ${own?`<button class="btn" style="width:100%;margin-top:8px" onclick="deleteNovel('${n.id}')">حذف رمان</button>`:''}
+ </article>`).join('');
+}
+function filterNovels(){
+ const q=$('searchBox').value.trim().toLowerCase();
+ const g=$('genreFilter').value;
+ const list=novels.filter(n=>(n.title+' '+n.author).toLowerCase().includes(q)&&(!g||n.genre===g));
+ renderNovels('novelList',list);
+}
+function register(){
+ const u=$('newUsername').value.trim(),p=$('newPassword').value;
+ if(u.length<3||p.length<4){alert('نام کاربری حداقل ۳ و رمز عبور حداقل ۴ حرف باشد.');return}
+ if(users.some(x=>x.username.toLowerCase()===u.toLowerCase())){alert('این نام کاربری قبلاً ثبت شده است.');return}
+ users.push({username:u,password:p});save();
+ currentUser=u;localStorage.setItem('roman_current',u);updateAuth();alert('حساب ساخته شد!');showPage('home');
+}
+function login(){
+ const u=$('username').value.trim(),p=$('password').value;
+ const user=users.find(x=>x.username===u&&x.password===p);
+ if(!user){alert('نام کاربری یا رمز عبور اشتباه است.');return}
+ currentUser=u;localStorage.setItem('roman_current',u);updateAuth();showPage('home');
+}
+function logout(){
+ currentUser='';localStorage.removeItem('roman_current');updateAuth();showPage('home');
+}
+function updateAuth(){
+ $('authButton').textContent=currentUser?'حساب من':'ورود';
+ $('authButton').onclick=()=>showPage(currentUser?'profile':'auth');
+}
+function publishNovel(){
+ const title=$('title').value.trim(),author=$('author').value.trim();
+ const description=$('description').value.trim(),chapter=$('chapter').value.trim();
+ if(!title||!author||!chapter){alert('عنوان، نویسنده و متن فصل اول را وارد کن.');return}
+ novels.push({id:Date.now().toString(),title,author,genre:$('genre').value,description,chapters:[{title:'فصل اول',content:chapter}],userId:currentUser,createdAt:new Date().toISOString()});
+ save();alert('رمان ثبت شد!');showPage('profile');
+}
+function favoriteNovel(id){
+ if(!currentUser){alert('برای استفاده از کتابخانه ابتدا وارد شو.');showPage('auth');return}
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ save();
+ const page=$('app');
+ if(page.querySelector('#libraryList'))renderNovels('libraryList',novels.filter(n=>favorites.includes(n.id)));
+ else if(page.querySelector('#novelList'))filterNovels();
+ else if(page.querySelector('#homeNovels'))renderNovels('homeNovels',novels.slice().reverse().slice(0,4));
+}
+function readNovel(id){
+ const n=novels.find(x=>x.id===id);if(!n)return;
+ currentNovel=id;
+ $('app').innerHTML=`
+ <div class="reader">
+ <button class="btn" onclick="showPage('novels')">← بازگشت به رمان‌ها</button>
+ <h1>${safe(n.title)}</h1>
+ <p class="muted" style="text-align:center">نویسنده: ${safe(n.author)} | ${safe(n.genre)}</p>
+ <p>${safe(n.description)}</p>
+ <hr style="border-color:var(--border)">
+ ${(n.chapters||[]).map(c=>`<h2>${safe(c.title)}</h2><div>${safe(c.content)}</div>`).join('<hr style="border-color:var(--border)">')}
+ ${currentUser===n.userId?`<button class="btn primary" onclick="addChapter('${n.id}')">افزودن فصل جدید</button>`:''}
+ </div>`;
+}
+function addChapter(id){
+ const n=novels.find(x=>x.id===id);if(!n)return;
+ const title=prompt('عنوان فصل جدید:');
+ if(!title)return;
+ const content=prompt('متن فصل:');
+ if(!content)return;
+ n.chapters.push({title,content});save();readNovel(id);
+}
+function deleteNovel(id){
+ if(!confirm('از حذف این رمان مطمئنی؟'))return;
+ novels=novels.filter(n=>n.id!==id);favorites=favorites.filter(x=>x!==id);save();showPage('profile');
+}
+function start(){
+ updateAuth();showPage('home');
+}
+start();
+</script>
+</body>
+  </html>
